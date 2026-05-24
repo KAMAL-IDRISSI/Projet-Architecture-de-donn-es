@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+data/bronze/
+data/silver/
+data/gold/
+logs/
+*.log
+.DS_Store
+.idea/
+.vscode/
+airflow/logs/
+airflow/*.db
+*.pyc

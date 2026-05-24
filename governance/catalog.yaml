@@ -1,0 +1,82 @@
+dataset: news_articles_pipeline
+owner: "Équipe IADATA — EMSI Casablanca"
+description: >
+  Pipeline Big Data de collecte, stockage et analyse d'articles de presse
+  (sources marocaines et internationales).
+
+layers:
+  bronze:
+    path: "s3://news-lake/bronze/"
+    format: jsonl
+    description: Articles bruts issus du scraping (batch + stream)
+    fields:
+      - name: article_id
+        type: string
+        description: Identifiant hash unique
+      - name: title
+        type: string
+        description: Titre de l'article
+      - name: author
+        type: string
+      - name: date
+        type: string
+        description: Date de publication (format flux RSS)
+      - name: category
+        type: string
+      - name: content
+        type: string
+        description: Corps HTML ou texte brut
+      - name: source
+        type: string
+      - name: url
+        type: string
+      - name: scraped_at
+        type: timestamp
+
+  silver:
+    path: "s3://news-lake/silver/"
+    format: jsonl
+    transformations:
+      - Suppression HTML
+      - Normalisation texte (NFKC, minuscules)
+      - Détection langue (langdetect)
+    fields:
+      - name: title_clean
+        type: string
+      - name: content_clean
+        type: string
+      - name: language_detected
+        type: string
+      - name: word_count
+        type: integer
+
+  gold:
+    path: "s3://news-lake/gold/"
+    tables:
+      - articles_per_day
+      - articles_per_source
+      - articles_per_theme
+      - articles_per_country
+      - top_keywords
+      - news_trends
+
+sources:
+  - Hespress
+  - Akhbarona
+  - Lakom
+  - Barlamane
+  - BBC News
+  - CNN
+  - Al Jazeera
+  - Reuters
+
+quality_rules:
+  completeness:
+    - missing_title
+    - missing_date
+  validity:
+    - content_too_short
+    - missing_source
+  consistency:
+    - invalid_url
+    - lang_country_mismatch

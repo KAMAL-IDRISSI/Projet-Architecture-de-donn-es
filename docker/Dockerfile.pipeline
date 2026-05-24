@@ -1,0 +1,19 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc libxml2-dev libxslt1-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+COPY . /app
+
+ENV PYTHONPATH=/app:/app/scraper
+ENV MINIO_ENDPOINT=minio:9000
+ENV KAFKA_BROKER=kafka:29092
+ENV WAREHOUSE_DSN=postgresql://news:news123@warehouse:5432/news_dw
+
+CMD ["python", "pipeline/run_pipeline.py", "--demo"]
